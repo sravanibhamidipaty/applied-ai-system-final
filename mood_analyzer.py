@@ -1,3 +1,57 @@
+from dataset import POSITIVE_WORDS, NEGATIVE_WORDS
+from typing import List, Dict, Tuple, Optional
+import re
+from multiprocessing import context
+
+
+def read_slang_dictionary(file_path: str) -> str:
+    with open(file_path, 'r') as file:
+        slang_definitions = file.read()
+    return slang_definitions
+
+
+def extract_relevant_slang(user_input: str, slang_file_path: str) -> str:
+    """
+    Extract only the slang definitions that appear in the user's input.
+
+    Args:
+        user_input: The text to analyze for slang words
+        slang_file_path: Path to the slang dictionary file
+
+    Returns:
+        A formatted string containing only relevant slang definitions,
+        or an empty string if no slang words are found.
+    """
+    # Read and parse the slang dictionary
+    slang_text = read_slang_dictionary(slang_file_path)
+    slang_dict = {}
+
+    for line in slang_text.strip().split('\n'):
+        if ':' in line:
+            key, definition = line.split(':', 1)
+            slang_dict[key.strip().lower()] = definition.strip()
+
+    # Convert user input to lowercase and extract tokens
+    user_tokens = set(user_input.lower().split())
+
+    # Find matching slang words
+    relevant_slang = {}
+    for token in user_tokens:
+        # Remove punctuation from token for matching
+        clean_token = re.sub(r'[.,!?;"\(\)\[\]{}]', '', token)
+        if clean_token in slang_dict:
+            relevant_slang[clean_token] = slang_dict[clean_token]
+
+    # Format the output
+    if relevant_slang:
+        formatted_output = '\n'.join(
+            f"{key}: {value}" for key, value in relevant_slang.items()
+        )
+        return formatted_output
+    else:
+        return ""
+
+
 # mood_analyzer.py
 """
 Rule based mood analyzer for short text snippets.
@@ -9,10 +63,9 @@ This class starts with very simple logic:
   - Convert that score into a mood label
 """
 
-import re
-from typing import List, Dict, Tuple, Optional
 
-from dataset import POSITIVE_WORDS, NEGATIVE_WORDS
+# Prompt template for LLM-based sentiment analysis with slang context
+SENTIMENT_ANALYSIS_PROMPT = """Analyze the sentiment of this text: {user_input}. Here is a dictionary of slang to help you: {slang_context}. If the text contains slang not in this dictionary, you must output exactly: Unknown: Insufficient context."""
 
 
 class MoodAnalyzer:

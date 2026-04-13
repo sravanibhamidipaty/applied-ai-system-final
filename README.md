@@ -65,3 +65,19 @@ During this lab you will:
 - When debugging, print tokens, scores, or intermediate choices.
 - Ask an AI assistant to help create edge case posts or unusual wording.
 - Try examples that mislead or confuse your model. Failure cases teach you the most.
+
+---
+
+## Guardrail Reliability
+
+To ensure the AI does not hallucinate sentiments for unrecognized slang, this project includes a strict RAG refusal guardrail.
+
+An automated reliability script in `test_reliability.py` was run with 10 phrases total:
+- 5 phrases using known slang from `slang_dictionary.txt`
+- 5 phrases using completely made-up gibberish words
+
+Result: **10/10 tests passed**.
+- Known slang phrases were classified correctly.
+- Gibberish phrases triggered the exact refusal output: **"Unknown: Insufficient context"**.
+
+This indicates the refusal guardrail is currently reliable for unknown slang in the tested scenarios.
